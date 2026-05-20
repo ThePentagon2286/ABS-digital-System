@@ -1,0 +1,6 @@
+{
+  "name": "ABS Support System",
+  "description": "Anti-Bullying Squad Support System - providing a safe, secure, and modern response platform and AI support chat for school environments.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
