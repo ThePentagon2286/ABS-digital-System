@@ -102,9 +102,16 @@ export default function AdminPanel() {
         body: JSON.stringify({ password, userRole })
       });
 
-      const data = await response.json();
+      const responseText = await response.text();
+      let data: any = {};
+      try {
+        data = responseText ? JSON.parse(responseText) : {};
+      } catch (parseErr) {
+        throw new Error(`Server returned non-JSON response (status ${response.status}): ${responseText.substring(0, 150) || "Empty response body"}`);
+      }
+
       if (!response.ok) {
-        throw new Error(data.error || "Login Failed");
+        throw new Error(data.error || `Login failed with status code ${response.status}`);
       }
 
       localStorage.setItem("abs_admin_token", data.token);
@@ -116,7 +123,7 @@ export default function AdminPanel() {
       fetchLogs();
       fetchConfig();
     } catch (error: any) {
-      setErrorMsg(error.message || "Invalid administrator credential keys.");
+      setErrorMsg(error.message || "Invalid administrator credentials keys.");
     } finally {
       setLoading(false);
     }

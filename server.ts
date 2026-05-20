@@ -342,17 +342,22 @@ Response format:
 
 // Admin Log In Endpoint
 app.post("/api/admin/login", (req, res) => {
-  const { password, userRole } = req.body;
-  
-  // Use dynamically persisted password (reverts to abs-support-2026 if not changed)
-  const targetPassword = appConfig.adminPassword || "abs-support-2026";
-  
-  if (password === targetPassword) {
-    const sessionUser = userRole || "Authorized Counsellor";
-    addLog(sessionUser, "Logged in to Administration Dashboard Successfully");
-    return res.json({ success: true, user: sessionUser, token: "abs-validated-sec-token" });
+  try {
+    const { password, userRole } = req.body || {};
+    
+    // Use dynamically persisted password (reverts to abs-support-2026 if not changed)
+    const targetPassword = appConfig.adminPassword || "abs-support-2026";
+    
+    if (password === targetPassword) {
+      const sessionUser = userRole || "Authorized Counsellor";
+      addLog(sessionUser, "Logged in to Administration Dashboard Successfully");
+      return res.json({ success: true, user: sessionUser, token: "abs-validated-sec-token" });
+    }
+    return res.status(401).json({ error: "Access Denied. Incorrect administration password." });
+  } catch (error: any) {
+    console.error("Critical error in administration login endpoint:", error);
+    return res.status(500).json({ error: "Internal Server Error: " + (error.message || "Unknown error") });
   }
-  res.status(401).json({ error: "Access Denied. Incorrect administration password." });
 });
 
 // Get current system configurations (Requires auth)
